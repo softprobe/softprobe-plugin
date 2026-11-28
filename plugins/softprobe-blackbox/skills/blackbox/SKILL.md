@@ -1,7 +1,7 @@
 ---
 name: blackbox
-description: Investigate Softprobe Blackbox sessions, OpenTelemetry traces, spans, and logs in Explorer, generate UI tests from recorded sessions, and manage registered Agents via hosted MCP at https://explorer.softprobe.ai/mcp. Use when debugging agent runs, tool errors, LLM generations, trace latency, generating Playwright or E2E UI tests from recorded sessions, or provisioning Explorer projects, agents, and ingestion keys.
-when_to_use: Softprobe Blackbox, Explorer sessions, traces, spans, logs, TraceQL, ingestion key, create agent, bootstrap project, UI testing, Playwright, semantic actions, blackbox MCP
+description: Investigate Softprobe Blackbox sessions, OpenTelemetry traces, spans, and logs in Explorer, author Playwright or optional mobile E2E and regression tests (from plain-English specs, recorded sessions, or failing traces), and manage registered Agents via hosted MCP at https://explorer.softprobe.ai/mcp. Use when debugging agent runs, tool errors, LLM generations, trace latency, authoring or fixing E2E UI and backend-trace tests, or provisioning Explorer projects, agents, and ingestion keys.
+when_to_use: Softprobe Blackbox, Explorer sessions, traces, spans, logs, TraceQL, ingestion key, create agent, bootstrap project, UI testing, Playwright, @softprobe/e2e, semantic actions, regression test, blackbox MCP
 ---
 
 # Softprobe Blackbox
@@ -44,11 +44,24 @@ For full parameter schemas, defaults, and enum values, read [references/mcp-tool
 
 ## UI test generation workflow
 
-1. Call `get_session_semantic_actions` with `session_id` (keep `include_passive: false` unless scroll/resize assertions are needed) to read the segmented timeline of `softprobe.ui.action` steps, rich CSS/ARIA locators, `[non-interactive]` tags, and caused `trace_id` summaries.
-2. Prune stray `[non-interactive]` clicks and retried failed attempts that do not belong in the target user flow.
-3. Call `get_trace(trace_id)` on selected caused traces to inspect full HTTP request and response bodies and downstream `CLIENT` calls.
-4. Write a `@playwright/test` + `@softprobe/e2e` test (or `e2e` suite) using the locators from `get_session_semantic_actions`, binding any `{ kind: "secret", slot }` inputs to `process.env.SP_SECRET_<SLOT>`, and asserting backend side effects with `trace.outboundHttp` and `trace.expectNoOutboundHttp`.
-5. Add cleanup in `afterEach` so repeated test runs stay idempotent.
+Route by what the user gives you, and inspect the target repo before adding any setup:
+
+1. **Plain-English spec** (a 1-line goal or feature flow):
+   - Inspect the target repo's existing runner (`@playwright/test`, `@softprobe/e2e`, or optional mobile Maestro).
+   - Write a focused test covering the user flow, adding `trace.outboundHttp` / `trace.expectNoOutboundHttp` assertions when backend tracing is configured.
+2. **Recorded session** (`session_id` or Explorer session URL):
+   - Call `get_session_semantic_actions` with `session_id` (`include_passive: false` unless scroll/resize assertions are needed) to read flow segments, CSS/ARIA locators, and caused `trace_id`s.
+   - Prune `[non-interactive]` clicks and retried failed attempts that do not belong in the target flow.
+   - Call `get_trace(trace_id)` on key caused traces to inspect HTTP request/response bodies and downstream `CLIENT` calls.
+   - Author the test with stable locators and backend trace assertions.
+3. **Failing-trace regression** (`trace_id` or trace URL):
+   - Call `get_trace(trace_id)` to inspect failed statuses, error payloads, or dropped downstream HTTP calls.
+   - If the trace has `session.id`, call `get_session_semantic_actions` to recover the UI steps leading to the failure.
+   - Write a minimal deterministic regression test reproducing the failure and asserting the expected UI + backend outcome.
+
+Run the generated test locally until it passes, and add `afterEach` cleanup so repeated runs stay idempotent.
+
+Only read [references/test-authoring.md](references/test-authoring.md) when the target repo is missing runner scaffolding (`playwright.config.ts` / `@softprobe/e2e`), `.e2e/cache/` zero-LLM CI replay setup, `SP_SECRET_<SLOT>` secret bindings, `BlackboxSink` trace assertion config, or mobile Maestro wiring.
 
 ## Guardrails
 
