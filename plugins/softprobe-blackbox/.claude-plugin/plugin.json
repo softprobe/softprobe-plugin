@@ -19,7 +19,8 @@
     "agent-qa"
   ],
   "skills": [
-    "./skills/blackbox"
+    "./skills/blackbox",
+    "./skills/ui-testing"
   ],
   "hooks": "./hooks/claude-hooks.json",
   "mcpServers": {

@@ -113,10 +113,22 @@ class BlackboxPluginManifestTests(unittest.TestCase):
         self.assertTrue(skill_path.is_file(), f"Missing {skill_path}")
         skill_text = skill_path.read_text(encoding="utf-8")
         self.assertIn(EXPLORER_MCP_URL, skill_text)
-        self.assertIn("UI test generation workflow", skill_text)
-        self.assertIn("@playwright/test", skill_text)
+        self.assertLessEqual(len(skill_text.splitlines()), 70)
         for tool_name in EXPECTED_MCP_TOOLS:
             self.assertIn(f"`{tool_name}`", skill_text, f"Tool missing from SKILL.md: {tool_name}")
+
+        traj_ref = BLACKBOX_DIR / "skills" / "blackbox" / "references" / "trajectory-capture.md"
+        self.assertTrue(traj_ref.is_file(), f"Missing {traj_ref}")
+
+        ui_skill_path = BLACKBOX_DIR / "skills" / "ui-testing" / "SKILL.md"
+        self.assertTrue(ui_skill_path.is_file(), f"Missing {ui_skill_path}")
+        ui_skill_text = ui_skill_path.read_text(encoding="utf-8")
+        self.assertLessEqual(len(ui_skill_text.splitlines()), 70)
+        self.assertIn("@playwright/test", ui_skill_text)
+        self.assertIn("references/test-authoring.md", ui_skill_text)
+        self.assertTrue(
+            (BLACKBOX_DIR / "skills" / "ui-testing" / "references" / "test-authoring.md").is_file()
+        )
 
         ref_path = BLACKBOX_DIR / "skills" / "blackbox" / "references" / "mcp-tools.md"
         self.assertTrue(ref_path.is_file(), f"Missing {ref_path}")
