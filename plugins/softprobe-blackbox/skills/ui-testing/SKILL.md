@@ -12,14 +12,16 @@ Author and locally verify deterministic E2E and regression tests across web (`@p
 
 Inspect the target repo's existing test setup first, then route by input:
 
-1. **Plain-English spec** (a 1-line goal or feature flow):
-   - Inspect the target repo's runner (`@playwright/test`, `@softprobe/e2e`, or optional mobile Maestro).
-   - Write a focused test covering the flow, adding `trace.outboundHttp` or `trace.expectNoOutboundHttp` assertions when backend telemetry is configured.
-2. **Recorded session** (`session_id` or Explorer session URL):
+1. **Zero-instrumentation UI-only (web or mobile)** (a 1-line goal with no session URL and no backend check requested):
+   - Do **not** require Explorer login, Blackbox MCP auth, or an `INGESTION_KEY`.
+   - Inspect the target repo's runner (`@softprobe/e2e`, `@playwright/test`, or `@softprobe/e2e/mobile` / Maestro), scaffold missing config, write the test, and run it locally.
+2. **UI + backend API validation** (plain-English spec with `trace.outboundHttp` or `trace.expectNoOutboundHttp`):
+   - Inspect the runner, ensure `BlackboxSink` and backend tracing are configured (or run `/blackbox:setup`), write the test, and verify both UI and backend assertions locally.
+3. **Recorded session** (`session_id` or Explorer session URL):
    - Call `get_session_semantic_actions(session_id)` (`include_passive: false` unless scroll/resize assertions are needed) to read flow segments, CSS/ARIA locators, and caused `trace_id`s.
    - Prune `[non-interactive]` clicks and retried failed attempts that do not belong in the flow.
    - Call `get_trace(trace_id)` on key caused traces to inspect HTTP bodies and downstream `CLIENT` calls, then write the test with stable locators and backend assertions.
-3. **Failing-trace regression** (`trace_id` or trace URL):
+4. **Failing-trace regression** (`trace_id` or trace URL):
    - Call `get_trace(trace_id)` to inspect failed statuses, error payloads, or dropped downstream HTTP calls.
    - If the trace has `session.id`, call `get_session_semantic_actions` to recover the UI steps leading to the failure.
    - Write a minimal deterministic regression test reproducing the failure and asserting the expected UI + backend outcome.
