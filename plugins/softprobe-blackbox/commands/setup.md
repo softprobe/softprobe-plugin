@@ -8,14 +8,15 @@ Set up Softprobe Cloud Blackbox for the current repository in one pass without r
 
 ## 1. Check MCP auth (client-aware)
 
-Call `whoami` first.
+Call `whoami` once.
 
-- If `blackbox` MCP is unauthenticated or unavailable, do not dump a generic error. Tell the user how to finish 1-click browser sign-in in their client:
-  - **Cursor / Antigravity:** Complete sign-in in the browser window that opened (or run `/mcp` / `agent mcp login blackbox`).
+- **If the client handles OAuth inline** (for example Cursor or Antigravity): the client intercepts the `401` challenge, opens the browser sign-in flow, and completes the `whoami` call when you finish. Proceed to Step 2 as soon as `whoami` returns your user/workspace payload.
+- **If `whoami` fails with an auth error or the `blackbox` tools are missing**: do not poll `whoami` in a loop. Tell the user the exact 1-line step for their client, then **stop and ask them to reply `"done"`** (or re-run `/blackbox:setup`) after signing in:
   - **Claude Code:** Run `/mcp`, select `blackbox`, and authorize in the browser.
   - **Codex:** Run `codex mcp login blackbox` in the terminal.
   - **OpenCode:** Run `opencode mcp auth blackbox` in the terminal.
-- Resume automatically once `whoami` succeeds.
+  - **Cursor / Antigravity:** Run `agent mcp login blackbox` or open MCP settings and click **Sign in**.
+- When the user replies, call `whoami` again to confirm authentication and continue to Step 2.
 
 ## 2. Detect stack and confirm plan
 
