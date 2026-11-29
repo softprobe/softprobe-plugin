@@ -14,8 +14,8 @@ Inspect the target repo's existing test setup first, then route by input:
 
 1. **Zero-instrumentation UI-only (web or mobile)** (a goal or setup request with no session URL and no backend check requested):
    - Do **not** require Explorer login, Blackbox MCP auth, or an `INGESTION_KEY`.
-   - Inspect the target repo's runner (`@softprobe/e2e`, `@playwright/test`, or `@softprobe/e2e/mobile` / Maestro) and routes/screens.
-   - Never stop at empty config or a trivial title-check smoke test: scaffold missing config, write and run a real starter test for a primary user flow (using `agent.act` + `.e2e/cache/` or Playwright locators), and end by listing 3 concrete next capabilities for their repo (add another plain-English flow, add backend `trace.outboundHttp` checks via `/blackbox:setup`, or generate from a recorded Explorer session).
+   - Inspect the target repo's runner (`@softprobe/e2e`, `@playwright/test`, or `@softprobe/e2e/mobile` / Maestro) and routes/screens. If the user did not name a specific flow (for example, `"Test this web app with Softprobe"`), do not ask them to pick one; automatically choose the primary user journey from the codebase.
+   - Never stop at empty config or a trivial title-check smoke test: scaffold missing config, write and run a real starter test for that user journey (using `agent.act` + `.e2e/cache/` or Playwright locators), and end by listing 3 concrete next capabilities for their repo (add another plain-English flow, add backend `trace.outboundHttp` checks via `/blackbox:setup`, or generate from a recorded Explorer session).
 2. **UI + backend API validation** (plain-English spec with `trace.outboundHttp` or `trace.expectNoOutboundHttp`):
    - Inspect the runner, ensure `BlackboxSink` and backend tracing are configured (or run `/blackbox:setup`), write the test, and verify both UI and backend assertions locally.
 3. **Recorded session** (`session_id` or Explorer session URL):
