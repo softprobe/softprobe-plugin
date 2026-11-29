@@ -1,18 +1,16 @@
 ---
 name: blackbox
-description: Investigate Softprobe Blackbox sessions, OpenTelemetry traces, spans, and logs in Explorer, generate UI tests from recorded sessions, and manage registered Agents via hosted MCP at https://explorer.softprobe.ai/mcp. Use when debugging agent runs, tool errors, LLM generations, trace latency, generating Playwright or E2E UI tests from recorded sessions, or provisioning Explorer projects, agents, and ingestion keys.
-when_to_use: Softprobe Blackbox, Explorer sessions, traces, spans, logs, TraceQL, ingestion key, create agent, bootstrap project, UI testing, Playwright, semantic actions, blackbox MCP
+description: Investigate Softprobe Blackbox sessions, OpenTelemetry traces, spans, and logs in Explorer, and manage registered Agents via hosted MCP at https://explorer.softprobe.ai/mcp. Use when debugging agent runs, tool errors, LLM generations, trace latency, or provisioning Explorer projects, agents, and ingestion keys.
+when_to_use: Softprobe Blackbox, Explorer sessions, traces, spans, logs, TraceQL, ingestion key, create agent, bootstrap project, blackbox MCP, coding agent trajectory capture
 ---
 
 # Softprobe Blackbox
 
-Query recorded sessions, OpenTelemetry traces, spans, and correlated logs in [Softprobe Explorer](https://explorer.softprobe.ai), and manage registered Agents through the hosted Streamable HTTP MCP server.
-
-## Hosted MCP connection
-
-Endpoint: `https://explorer.softprobe.ai/mcp` (server name: `blackbox`).
+Query recorded sessions, OpenTelemetry traces, spans, and correlated logs in [Softprobe Explorer](https://explorer.softprobe.ai), and manage registered Agents through the hosted Streamable HTTP MCP server (`https://explorer.softprobe.ai/mcp`, server name `blackbox`).
 
 If `blackbox` tools are unavailable, tell the user to add the server in their client and complete the browser OAuth flow on first use. Never ask the user to paste a JWT or bearer token.
+
+For authoring Playwright or mobile E2E and regression tests, use the sibling [ui-testing](../ui-testing/SKILL.md) skill.
 
 ## Tool routing
 
@@ -22,7 +20,7 @@ If `blackbox` tools are unavailable, tell the user to add the server in their cl
 | Switch active workspace | `select_workspace` | Call when the API returns `workspace_picker_required` |
 | Search sessions in a window | `search_sessions` | Requires UTC `from_time` and `to_time` |
 | Inspect one session | `get_session`, `get_session_spans` | Pass `session_id` |
-| Read UI semantic action timeline | `get_session_semantic_actions` | Pass `session_id`; use for UI test generation |
+| Read UI semantic action timeline | `get_session_semantic_actions` | Pass `session_id`; used by `ui-testing` |
 | Search spans in a window | `search_spans` | Requires UTC `from_time` and `to_time` |
 | Inspect one span | `get_span` | Pass `span_id`; optional `from`, `to`, `session_id` |
 | Search traces with TraceQL | `search_traces` | Includes unassigned traces without `session_id` |
@@ -38,62 +36,12 @@ For full parameter schemas, defaults, and enum values, read [references/mcp-tool
 ## Investigation workflow
 
 1. If workspace selection is required, call `list_workspaces` then `select_workspace`.
-2. Start from the narrowest identifier available (`session_id`, `trace_id`, or `span_id`). Otherwise bound the query with `search_sessions` or `search_traces` in a UTC ISO-8601 window.
+2. Start from the narrowest identifier available (`session_id`, `trace_id`, or `span_id`), or bound the query with `search_sessions` / `search_traces` in a UTC ISO-8601 window.
 3. For a failing session, call `get_session` and `get_session_spans`, then check `logs_by_session` or `get_trace` for root-cause errors.
 4. Cite exact `session_id`, `trace_id`, and `span_id` values in findings, and link sessions as `https://explorer.softprobe.ai?session=<session_id>`.
 
-## UI test generation workflow
+## Guardrails and onboarding
 
-1. Call `get_session_semantic_actions` with `session_id` (keep `include_passive: false` unless scroll/resize assertions are needed) to read the segmented timeline of `softprobe.ui.action` steps, rich CSS/ARIA locators, `[non-interactive]` tags, and caused `trace_id` summaries.
-2. Prune stray `[non-interactive]` clicks and retried failed attempts that do not belong in the target user flow.
-3. Call `get_trace(trace_id)` on selected caused traces to inspect full HTTP request and response bodies and downstream `CLIENT` calls.
-4. Write a `@playwright/test` + `@softprobe/e2e` test (or `e2e` suite) using the locators from `get_session_semantic_actions`, binding any `{ kind: "secret", slot }` inputs to `process.env.SP_SECRET_<SLOT>`, and asserting backend side effects with `trace.outboundHttp` and `trace.expectNoOutboundHttp`.
-5. Add cleanup in `afterEach` so repeated test runs stay idempotent.
-
-## Guardrails
-
-- Treat `create_agent`, `get_ingestion_key`, and `bootstrap_project` outputs as sensitive credentials. Only call them when the user asks to register an app, bootstrap telemetry setup, enable coding agent trajectory capture, or retrieve an Ingestion Key.
+- Treat `create_agent`, `get_ingestion_key`, and `bootstrap_project` outputs as sensitive credentials; only call them when the user asks to register an app, bootstrap telemetry, enable trajectory capture, or retrieve a key.
 - Never call `https://thelake.softprobe.ai` directly with a user token, and never send `X-Softprobe-Assertion`.
-- Blackbox MCP queries Explorer telemetry and manages Agents. It does not ingest OTLP spans directly.
-
-## Coding agent trajectory capture setup
-
-When the user asks to capture their coding agent's own trajectory (Codex, Cursor, Claude Code, or OpenCode) into Explorer:
-
-1. Call `bootstrap_project` (e.g. `project_name` matching the client such as `codex`, `cursor`, `claude-code`, or `opencode`) to provision an Agent and obtain `ingestionKey` and `otlpEndpoint`.
-2. Write the client's local telemetry config with `chmod 600` (never commit keys to git):
-   - **Codex CLI (`~/.codex/config.toml`)**:
-     ```toml
-     [otel]
-     environment = "production"
-     log_user_prompt = true
-
-     [otel.exporter.otlp-http]
-     endpoint = "<otlpEndpoint without /v1/traces>/v1/logs"
-     protocol = "binary"
-     headers = { Authorization = "Bearer <ingestionKey>" }
-
-     [otel.trace_exporter.otlp-http]
-     endpoint = "<otlpEndpoint>"
-     protocol = "binary"
-     headers = { Authorization = "Bearer <ingestionKey>" }
-     ```
-   - **Cursor & Claude Code (`~/.config/softprobe/agent-telemetry.json`)**:
-     ```json
-     {
-       "ingestionKey": "<ingestionKey>",
-       "otlpEndpoint": "<otlpEndpoint>"
-     }
-     ```
-     The `softprobe-blackbox` plugin hooks (`npx -y @softprobe/blackbox hook`) automatically read this file and remain a no-op until it exists.
-   - **OpenCode (`~/.config/opencode/opencode-softprobe.json`)**:
-     ```json
-     {
-       "ingestionKey": "<ingestionKey>",
-       "otlp": {
-         "tracesEndpoint": "<otlpEndpoint>",
-         "protocol": "http/protobuf"
-       }
-     }
-     ```
-     `@softprobe/opencode-blackbox` automatically activates trajectory capture when this file exists.
+- Only read [references/trajectory-capture.md](references/trajectory-capture.md) when the user asks to capture their coding agent's own trajectory (Codex, Cursor, Claude Code, or OpenCode) into Explorer.

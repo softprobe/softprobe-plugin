@@ -1,7 +1,7 @@
 {
   "name": "softprobe-blackbox",
   "displayName": "Softprobe Blackbox",
-  "description": "Diagnose Blackbox sessions, traces, generations, and tool errors in Softprobe Explorer, and generate Playwright UI tests from recorded sessions.",
+  "description": "Diagnose Blackbox sessions, traces, generations, and tool errors in Softprobe Explorer, and author Playwright or mobile E2E and regression tests from specs, recorded sessions, or failing traces.",
   "version": "0.2.7",
   "author": {
     "name": "SoftProbe, Inc.",
