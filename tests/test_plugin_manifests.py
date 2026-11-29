@@ -125,10 +125,18 @@ class BlackboxPluginManifestTests(unittest.TestCase):
         ui_skill_text = ui_skill_path.read_text(encoding="utf-8")
         self.assertLessEqual(len(ui_skill_text.splitlines()), 70)
         self.assertIn("@playwright/test", ui_skill_text)
+        self.assertIn("Zero-instrumentation", ui_skill_text)
         self.assertIn("references/test-authoring.md", ui_skill_text)
         self.assertTrue(
             (BLACKBOX_DIR / "skills" / "ui-testing" / "references" / "test-authoring.md").is_file()
         )
+
+        setup_cmd_path = BLACKBOX_DIR / "commands" / "setup.md"
+        self.assertTrue(setup_cmd_path.is_file(), f"Missing {setup_cmd_path}")
+        setup_cmd_text = setup_cmd_path.read_text(encoding="utf-8")
+        self.assertIn("bootstrap_project", setup_cmd_text)
+        self.assertIn("workspace_picker_required", setup_cmd_text)
+        self.assertIn(".gitignore", setup_cmd_text)
 
         ref_path = BLACKBOX_DIR / "skills" / "blackbox" / "references" / "mcp-tools.md"
         self.assertTrue(ref_path.is_file(), f"Missing {ref_path}")
