@@ -6,7 +6,7 @@ Official multi-product plugin marketplace from SoftProbe, Inc. (`softprobe/softp
 
 | Plugin | Location | Status | Description |
 |---|---|---|---|
-| `softprobe-blackbox` | [`plugins/softprobe-blackbox/`](./plugins/softprobe-blackbox/) | Available | Hosted Explorer MCP server (`https://explorer.softprobe.ai/mcp`) and skills for session, trace, span, log, and Agent workflows. |
+| `softprobe-blackbox` | [`plugins/softprobe-blackbox/`](./plugins/softprobe-blackbox/) | Available | Hosted Explorer MCP server (`https://explorer.softprobe.ai/mcp`) and skills for session, trace, span, log, ingestion key, and telemetry workflows. |
 | `@softprobe/opencode-blackbox` | [softprobe/softprobe-js](https://github.com/softprobe/softprobe-js/tree/main/packages/opencode-blackbox) ([npm](https://www.npmjs.com/package/@softprobe/opencode-blackbox)) | Available | Compiled OpenCode npm plugin that registers the `blackbox` MCP server and skill. |
 | `softprobe-arex` | [`plugins/softprobe-arex/`](./plugins/softprobe-arex/) | Coming soon | Record, replay, and diff verification. |
 | `softprobe-lisa` | [`plugins/softprobe-lisa/`](./plugins/softprobe-lisa/) | Coming soon | Policy evaluation and activity monitoring. |
@@ -104,22 +104,23 @@ Add the `mcpServers.blackbox` entry from `plugins/softprobe-blackbox/mcp_config.
 
 ## Authenticate and use
 
-The first MCP tool call opens a browser window to sign in to [Softprobe Explorer](https://explorer.softprobe.ai) via OAuth. After you approve access, ask your agent to investigate telemetry or manage Agents.
+The first MCP tool call opens a browser window to sign in to [Softprobe Explorer](https://explorer.softprobe.ai) via OAuth. After you approve access, ask your agent to investigate telemetry, manage Workspace Ingestion Keys, or manage Lisa instances.
 
 > Use Blackbox: why did session `sess_...` fail? Check tool errors, spans, and correlated logs.
 
 > Use Blackbox `get_session_semantic_actions` on session `sess_...`, inspect caused traces with `get_trace`, and write a `@playwright/test` + `@softprobe/e2e` UI test.
 
-## Blackbox MCP tools (19)
+## Blackbox MCP tools (25)
 
-The hosted server at `https://explorer.softprobe.ai/mcp` exposes 19 tools (see [`plugins/softprobe-blackbox/skills/blackbox/references/mcp-tools.md`](./plugins/softprobe-blackbox/skills/blackbox/references/mcp-tools.md) for full parameter schemas):
+The hosted server at `https://explorer.softprobe.ai/mcp` exposes 25 tools (see [`plugins/softprobe-blackbox/skills/blackbox/references/mcp-tools.md`](./plugins/softprobe-blackbox/skills/blackbox/references/mcp-tools.md) for full parameter schemas):
 
 - **Auth & workspaces:** `whoami`, `list_workspaces`, `select_workspace`
 - **Sessions & UI actions:** `search_sessions`, `get_session`, `get_session_spans`, `get_session_semantic_actions`
 - **Spans:** `search_spans`, `get_span`
 - **Traces:** `search_traces`, `list_trace_tags`, `list_trace_tag_values`, `get_trace`
 - **Logs:** `logs_by_session`, `logs_by_trace`
-- **Agents & ingestion keys:** `list_agents`, `create_agent`, `get_ingestion_key`, `bootstrap_project`
+- **Services, agents & ingestion keys:** `list_services`, `list_agents`, `list_ingestion_keys`, `create_ingestion_key`, `get_ingestion_key`, `rotate_ingestion_key`, `bootstrap_project`
+- **Lisa AI QA instances:** `list_lisa_instances`, `provision_lisa_instance`, `manage_lisa_instance`
 
 ## Repository layout
 
@@ -132,7 +133,7 @@ plugins/
     mcp_config.json                                 # Antigravity / Windsurf MCP config
     assets/softprobe-mark.svg                       # Plugin logo
     skills/blackbox/SKILL.md                        # Blackbox skill & tool routing
-    skills/blackbox/references/mcp-tools.md         # Full 19-tool MCP reference
+    skills/blackbox/references/mcp-tools.md         # Full 25-tool MCP reference
   softprobe-arex/                                   # Coming soon: record, replay, and diff verification
   softprobe-lisa/                                   # Coming soon: policy evaluation and activity monitoring
 tests/                                              # Manifest and skill placement tests

@@ -1,5 +1,5 @@
 ---
-description: Zero-friction Cloud Blackbox setup for this repository (auth, workspace/agent provisioning, SDK/OTLP wiring, and live trace verification).
+description: Zero-friction Cloud Blackbox setup for this repository (auth, workspace ingestion key provisioning, SDK/OTLP wiring, and live trace verification).
 ---
 
 # Blackbox Setup (`/blackbox:setup`)
@@ -21,7 +21,7 @@ Call `whoami` once.
 ## 2. Detect stack and confirm plan
 
 Scan `package.json`, `pyproject.toml`, `requirements.txt`, `docker-compose.yml`, and existing OTel env vars to infer:
-- `project_name` from `package.json`, `pyproject.toml`, or the git repository folder name.
+- `project_name` (`service.name` / `OTEL_SERVICE_NAME`) from `package.json`, `pyproject.toml`, or the git repository folder name, plus optional `agentName` / `SOFTPROBE_AGENT_NAME` (`agent.name` resource attribute) for AI agents.
 - `environment` defaulting to `"development"`.
 - `framework` and target packages:
   - `ai` + `next` in `package.json`: `@softprobe/vercel-ai-sdk` + `@softprobe/tracing` (add `@softprobe/web-record` only if browser session capture is requested).
@@ -29,21 +29,22 @@ Scan `package.json`, `pyproject.toml`, `requirements.txt`, `docker-compose.yml`,
   - `@opencode-ai/*` or OpenCode config: `@softprobe/opencode-plugin`.
   - Existing `@opentelemetry/*`, `openinference`, or `traceloop`: OTLP HTTP/protobuf exporter (`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="${otlpEndpoint}"`, `Bearer ${INGESTION_KEY}`).
   - Backend service without GenAI SDKs: `obi.yaml` (OBI Config v2) interpolating `${INGESTION_KEY}`.
-  - Monorepo (`apps/*`, `services/*`): keep one Agent and `INGESTION_KEY`, and assign distinct `serviceName` / `OTEL_SERVICE_NAME` values per package.
+  - Monorepo (`apps/*`, `services/*`): share the workspace `INGESTION_KEY`, assign distinct `serviceName` / `OTEL_SERVICE_NAME` values per service, and set `SOFTPROBE_AGENT_NAME` / `agent.name` per AI agent if needed.
 
 Print a 3-line summary of the detected stack and files to edit before modifying source files.
 
-## 3. Provision workspace and agent
+## 3. Provision workspace Ingestion Key
 
 Call `bootstrap_project({ project_name, environment: "development", framework })`.
 
 - If it returns `workspace_picker_required`, ask one numbered multiple-choice question listing the returned workspaces, call `select_workspace`, then re-run `bootstrap_project`.
+- No separate Agent registration step is needed: telemetry services and agents are discovered automatically from incoming `service.name` and `agent.name` resource attributes.
 - Never print raw `spk_...` keys in chat.
 
 ## 4. Secret hygiene and wiring
 
 1. Check `.gitignore`. If `.env*` or `.env.local` is missing, append `.env.local` and `.env` before writing secrets.
-2. Write `INGESTION_KEY=<ingestionKey>` to `.env.local` (or `.env` for Python/Docker backends).
+2. Write `INGESTION_KEY=<ingestionKey>` to `.env.local` (or `.env` for Python/Docker backends), and set `OTEL_SERVICE_NAME` (plus `SOFTPROBE_AGENT_NAME` when identifying a named AI agent).
 3. Wire the detected SDK, OTLP env vars, or `obi.yaml` cleanly without hardcoding keys.
 
 ## 5. Verify immediately
