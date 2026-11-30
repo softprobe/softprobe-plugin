@@ -1,6 +1,6 @@
 # Blackbox MCP tool reference
 
-All 19 tools exposed by `https://explorer.softprobe.ai/mcp` (`softprobe/explorer` `src/mcp/tools.ts`).
+All 25 tools exposed by `https://explorer.softprobe.ai/mcp` (`softprobe/explorer` `src/mcp/tools.ts`).
 
 ## Auth and workspaces
 
@@ -56,16 +56,31 @@ All 19 tools exposed by `https://explorer.softprobe.ai/mcp` (`softprobe/explorer
   - Required: `trace_id` (string)
   - Optional: `from` (ISO-8601 UTC), `to` (ISO-8601 UTC), `limit` (integer `1..500`, default 100)
 
-## Agents and ingestion keys
+## Services, agents, and Workspace Ingestion Keys
 
-- `list_agents`. No parameters. Lists registered Agents in the active workspace.
-- `create_agent`
+- `list_services`. No parameters. Lists observed `service.name` values from telemetry in the selected workspace.
+- `list_agents`. No parameters. Lists observed `agent.name` values from telemetry in the selected workspace.
+- `list_ingestion_keys`. No parameters. Lists Workspace Ingestion Keys (metadata only) for the selected workspace.
+- `create_ingestion_key`
   - Required: `name` (non-empty string)
-  - Optional: `agent_id` (string), `framework` (string), `environment` (string)
-  - Returns the created Agent and its new Ingestion Key.
+  - Returns the created Workspace Ingestion Key and its secret credential.
 - `get_ingestion_key`
-  - Required: `agent_id` (non-empty string)
-  - Returns the Agent's Ingestion Key.
+  - Optional: `key_id` (non-empty string; defaults to the workspace Default Ingestion Key)
+  - Reveals the Workspace Ingestion Key credential.
+- `rotate_ingestion_key`
+  - Required: `key_id` (non-empty string)
+  - Rotates the Workspace Ingestion Key and returns the replacement credential.
 - `bootstrap_project`
   - Optional: `project_name` (non-empty string), `framework` (non-empty string), `environment` (non-empty string)
-  - Provisions or reuses a workspace, Agent, and Ingestion Key in one call for telemetry setup.
+  - Provisions or reuses a workspace and reveals its Default Workspace Ingestion Key in one call for telemetry setup.
+
+## Lisa AI QA instances
+
+- `list_lisa_instances`. No parameters. Lists persistent Lisa AI QA computer instances for the active workspace.
+- `provision_lisa_instance`
+  - Required: `name` (non-empty string)
+  - Optional: `idle_timeout_sec` (non-negative integer), `schedules` (array of `{ id, cron, path, method?, body?, enabled? }`)
+  - Provisions a persistent Lisa AI QA computer instance pre-wired with Blackbox MCP access.
+- `manage_lisa_instance`
+  - Required: `instance_id` (non-empty string), `action` (`"wake"` | `"sleep"` | `"update_schedule"` | `"delete"`)
+  - Optional: `idle_timeout_sec` (non-negative integer), `schedules` (array of schedules, used with `"update_schedule"`)

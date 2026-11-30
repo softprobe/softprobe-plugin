@@ -27,10 +27,16 @@ EXPECTED_MCP_TOOLS = (
     "get_trace",
     "logs_by_session",
     "logs_by_trace",
+    "list_services",
     "list_agents",
-    "create_agent",
+    "list_ingestion_keys",
+    "create_ingestion_key",
     "get_ingestion_key",
+    "rotate_ingestion_key",
     "bootstrap_project",
+    "list_lisa_instances",
+    "provision_lisa_instance",
+    "manage_lisa_instance",
 )
 
 
@@ -107,8 +113,8 @@ class BlackboxPluginManifestTests(unittest.TestCase):
             },
         )
 
-    def test_blackbox_skill_covers_all_19_tools(self) -> None:
-        self.assertEqual(len(EXPECTED_MCP_TOOLS), 19)
+    def test_blackbox_skill_covers_all_25_tools(self) -> None:
+        self.assertEqual(len(EXPECTED_MCP_TOOLS), 25)
         skill_path = BLACKBOX_DIR / "skills" / "blackbox" / "SKILL.md"
         self.assertTrue(skill_path.is_file(), f"Missing {skill_path}")
         skill_text = skill_path.read_text(encoding="utf-8")
@@ -116,9 +122,11 @@ class BlackboxPluginManifestTests(unittest.TestCase):
         self.assertLessEqual(len(skill_text.splitlines()), 70)
         for tool_name in EXPECTED_MCP_TOOLS:
             self.assertIn(f"`{tool_name}`", skill_text, f"Tool missing from SKILL.md: {tool_name}")
+        self.assertNotIn("create_agent", skill_text)
 
         traj_ref = BLACKBOX_DIR / "skills" / "blackbox" / "references" / "trajectory-capture.md"
         self.assertTrue(traj_ref.is_file(), f"Missing {traj_ref}")
+        self.assertIn("agentName", traj_ref.read_text(encoding="utf-8"))
 
         ui_skill_path = BLACKBOX_DIR / "skills" / "ui-testing" / "SKILL.md"
         self.assertTrue(ui_skill_path.is_file(), f"Missing {ui_skill_path}")
@@ -137,11 +145,13 @@ class BlackboxPluginManifestTests(unittest.TestCase):
         self.assertIn("bootstrap_project", setup_cmd_text)
         self.assertIn("workspace_picker_required", setup_cmd_text)
         self.assertIn(".gitignore", setup_cmd_text)
+        self.assertIn("SOFTPROBE_AGENT_NAME", setup_cmd_text)
 
         ref_path = BLACKBOX_DIR / "skills" / "blackbox" / "references" / "mcp-tools.md"
         self.assertTrue(ref_path.is_file(), f"Missing {ref_path}")
         ref_text = ref_path.read_text(encoding="utf-8")
-        self.assertIn("All 19 tools", ref_text)
+        self.assertIn("All 25 tools", ref_text)
+        self.assertNotIn("create_agent", ref_text)
         for tool_name in EXPECTED_MCP_TOOLS:
             self.assertIn(
                 f"`{tool_name}`",

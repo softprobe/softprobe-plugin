@@ -1,16 +1,14 @@
 ---
 name: blackbox
-description: Investigate Softprobe Blackbox sessions, OpenTelemetry traces, spans, and logs in Explorer, and manage registered Agents via hosted MCP at https://explorer.softprobe.ai/mcp. Use when debugging agent runs, tool errors, LLM generations, trace latency, or provisioning Explorer projects, agents, and ingestion keys.
-when_to_use: Softprobe Blackbox, Explorer sessions, traces, spans, logs, TraceQL, ingestion key, create agent, bootstrap project, blackbox MCP, coding agent trajectory capture
+description: Investigate Softprobe Blackbox sessions, OpenTelemetry traces, spans, and logs in Explorer, and manage Workspace Ingestion Keys via hosted MCP at https://explorer.softprobe.ai/mcp. Use when debugging agent runs, tool errors, LLM generations, trace latency, managing Lisa instances, or bootstrapping telemetry and ingestion keys.
+when_to_use: Softprobe Blackbox, Explorer sessions, traces, spans, logs, TraceQL, ingestion key, bootstrap project, blackbox MCP, coding agent trajectory capture, lisa
 ---
 
 # Softprobe Blackbox
 
-Query recorded sessions, OpenTelemetry traces, spans, and correlated logs in [Softprobe Explorer](https://explorer.softprobe.ai), and manage registered Agents through the hosted Streamable HTTP MCP server (`https://explorer.softprobe.ai/mcp`, server name `blackbox`).
+Query recorded sessions, OpenTelemetry traces, spans, and correlated logs in [Softprobe Explorer](https://explorer.softprobe.ai), manage Workspace Ingestion Keys and Lisa instances, and inspect observed services and `agent.name` agents via `https://explorer.softprobe.ai/mcp` (server `blackbox`).
 
-If `blackbox` tools are unavailable, tell the user to add the server in their client and complete the browser OAuth flow on first use. Never ask the user to paste a JWT or bearer token.
-
-For authoring Playwright or mobile E2E and regression tests, use the sibling [ui-testing](../ui-testing/SKILL.md) skill.
+If `blackbox` tools are unavailable, tell the user to add the server in their client and complete browser OAuth on first use. Never ask for a JWT or bearer token. For Playwright or mobile tests, use [ui-testing](../ui-testing/SKILL.md).
 
 ## Tool routing
 
@@ -27,9 +25,10 @@ For authoring Playwright or mobile E2E and regression tests, use the sibling [ui
 | Discover TraceQL tag names and values | `list_trace_tags`, `list_trace_tag_values` | Inspect span/resource attributes before `search_traces` |
 | Inspect one trace | `get_trace` | Pass `trace_id`; optional `from`, `to`, `session_id` |
 | Read correlated logs | `logs_by_session`, `logs_by_trace` | Bounded scan (`limit` 1 to 500, default 100) |
-| List or create Agents | `list_agents`, `create_agent` | `create_agent` returns a new Ingestion Key |
-| Fetch an Agent Ingestion Key | `get_ingestion_key` | Pass `agent_id` only when the user asks for it |
-| Provision project telemetry setup | `bootstrap_project` | Reuses or creates workspace, Agent, and Ingestion Key |
+| List observed services and agents | `list_services`, `list_agents` | Read telemetry-discovered `service.name` and `agent.name` values |
+| Manage Workspace Ingestion Keys | `list_ingestion_keys`, `create_ingestion_key`, `get_ingestion_key`, `rotate_ingestion_key` | Default key reveals without arguments; treat outputs as secrets |
+| Bootstrap workspace telemetry setup | `bootstrap_project` | Reuses or creates workspace and reveals Default Ingestion Key |
+| Manage Lisa AI QA instances | `list_lisa_instances`, `provision_lisa_instance`, `manage_lisa_instance` | List, create, wake/sleep, update schedules, or delete |
 
 For full parameter schemas, defaults, and enum values, read [references/mcp-tools.md](references/mcp-tools.md).
 
@@ -42,6 +41,6 @@ For full parameter schemas, defaults, and enum values, read [references/mcp-tool
 
 ## Guardrails and onboarding
 
-- Treat `create_agent`, `get_ingestion_key`, and `bootstrap_project` outputs as sensitive credentials; only call them when the user asks to register an app, bootstrap telemetry, enable trajectory capture, or retrieve a key.
+- Treat `create_ingestion_key`, `get_ingestion_key`, `rotate_ingestion_key`, and `bootstrap_project` outputs as sensitive credentials; only call them when the user asks to bootstrap telemetry, enable trajectory capture, or manage a key.
 - Never call `https://thelake.softprobe.ai` directly with a user token, and never send `X-Softprobe-Assertion`.
 - Only read [references/trajectory-capture.md](references/trajectory-capture.md) when the user asks to capture their coding agent's own trajectory (Codex, Cursor, Claude Code, or OpenCode) into Explorer.
