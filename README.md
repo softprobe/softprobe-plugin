@@ -2,36 +2,51 @@
 
 Official multi-product plugin marketplace from SoftProbe, Inc. (`softprobe/softprobe-plugin`).
 
+This repo ships **coding-agent trajectory hooks** and a **legacy skills fallback** for clients that do not support Skills over MCP. Claude Code and VS Code get tools and skills from the hosted MCP URL alone.
+
+## Prefer MCP for Claude Code and VS Code
+
+Skills over MCP works in Claude Code (2.1.331+) and VS Code (1.147+). For those clients, add only the hosted server:
+
+```bash
+# Claude Code
+claude mcp add --transport http blackbox https://explorer.softprobe.ai/mcp
+
+# VS Code / GitHub Copilot
+code --add-mcp '{"name":"blackbox","type":"http","url":"https://explorer.softprobe.ai/mcp"}'
+```
+
+Do **not** also install the `softprobe-blackbox` plugin skills in those clients. MCP already serves `blackbox` and `ui-testing`. Installing both registers duplicate skill names.
+
+Use this plugin in Claude Code only when you need **trajectory hooks** (`hooks/claude-hooks.json`) and your client cannot load skills from MCP.
+
+## Who still needs this plugin
+
+| Client | Skills over MCP | Use this plugin for |
+|---|---|---|
+| Claude Code 2.1.331+, VS Code 1.147+ | Yes | Hooks only (skip plugin skills; use the MCP URL above) |
+| Cursor | No | Manifests, skills, hooks, MCP config |
+| Codex CLI | No | Manifests, skills, MCP config |
+| Gemini CLI | No | Extension manifest and skills |
+| Windsurf, Antigravity, OpenCode (without experimental Skills over MCP) | No / optional | MCP config and skills as documented below |
+
 ## Plugins
 
 | Plugin | Location | Status | Description |
 |---|---|---|---|
-| `softprobe-blackbox` | [`plugins/softprobe-blackbox/`](./plugins/softprobe-blackbox/) | Available | Hosted Explorer MCP server (`https://explorer.softprobe.ai/mcp`) and skills for session, trace, span, log, ingestion key, and telemetry workflows. |
+| `softprobe-blackbox` | [`plugins/softprobe-blackbox/`](./plugins/softprobe-blackbox/) | Available | Hosted Explorer MCP (`https://explorer.softprobe.ai/mcp`), trajectory hooks, and fallback skills for clients without Skills over MCP. |
 | `@softprobe/opencode-blackbox` | [softprobe/softprobe-js](https://github.com/softprobe/softprobe-js/tree/main/packages/opencode-blackbox) ([npm](https://www.npmjs.com/package/@softprobe/opencode-blackbox)) | Available | Compiled OpenCode npm plugin that registers the `blackbox` MCP server and skill. |
 | `softprobe-arex` | [`plugins/softprobe-arex/`](./plugins/softprobe-arex/) | Coming soon | Record, replay, and diff verification. |
 | `softprobe-lisa` | [`plugins/softprobe-lisa/`](./plugins/softprobe-lisa/) | Coming soon | Policy evaluation and activity monitoring. |
 
 ### Where plugins live (`softprobe-plugin` vs `softprobe-js`)
 
-- **`softprobe/softprobe-plugin`** (this repo) holds static GitHub-hosted manifests and `SKILL.md` files for Claude Code, Cursor, Codex, VS Code / GitHub Copilot, Gemini CLI, Windsurf, and Antigravity.
-- **[`softprobe/softprobe-js`](https://github.com/softprobe/softprobe-js)** holds compiled TypeScript/JavaScript runtime plugins distributed via npm, such as [`@softprobe/opencode-blackbox`](https://github.com/softprobe/softprobe-js/tree/main/packages/opencode-blackbox) and [`@softprobe/opencode-plugin`](https://github.com/softprobe/softprobe-js/tree/main/packages/opencode-plugin).
+- **`softprobe/softprobe-plugin`** (this repo) holds static GitHub-hosted manifests, hooks, and fallback `SKILL.md` trees for Cursor, Codex, Gemini CLI, Windsurf, and Antigravity.
+- **[`softprobe/softprobe-js`](https://github.com/softprobe/softprobe-js)** holds compiled TypeScript/JavaScript runtime plugins distributed via npm, such as [`@softprobe/opencode-blackbox`](https://github.com/softprobe/softprobe-js/tree/main/packages/opencode-blackbox).
 
-## Install Softprobe Blackbox
+Canonical skill text for `blackbox` and `ui-testing` lives in `softprobe-server/mcp-skills/` inside `softprobe/dev`. This repo keeps generated copies. Do not edit the copies by hand.
 
-### Claude Code
-
-Install the plugin from the marketplace:
-
-```bash
-claude plugin marketplace add softprobe/softprobe-plugin
-claude plugin install softprobe-blackbox@softprobe
-```
-
-Or add the hosted MCP server directly:
-
-```bash
-claude mcp add --transport http blackbox https://explorer.softprobe.ai/mcp
-```
+## Install Softprobe Blackbox (fallback clients)
 
 ### Cursor
 
@@ -47,14 +62,6 @@ Install the plugin from `.agents/plugins/marketplace.json`, or add the hosted MC
 
 ```bash
 codex mcp add blackbox --url https://explorer.softprobe.ai/mcp
-```
-
-### VS Code and GitHub Copilot
-
-Add the hosted MCP server via CLI or `.vscode/mcp.json`:
-
-```bash
-code --add-mcp '{"name":"blackbox","type":"http","url":"https://explorer.softprobe.ai/mcp"}'
 ```
 
 ### Gemini CLI
@@ -102,6 +109,15 @@ Add the `mcpServers.blackbox` entry from `plugins/softprobe-blackbox/mcp_config.
 }
 ```
 
+### Claude Code (hooks / legacy only)
+
+Prefer the MCP URL in [Prefer MCP for Claude Code and VS Code](#prefer-mcp-for-claude-code-and-vs-code). Install the marketplace plugin only for trajectory hooks or older Claude Code builds without Skills over MCP:
+
+```bash
+claude plugin marketplace add softprobe/softprobe-plugin
+claude plugin install softprobe-blackbox@softprobe
+```
+
 ## Authenticate and use
 
 The first MCP tool call opens a browser window to sign in to [Softprobe Explorer](https://explorer.softprobe.ai) via OAuth. After you approve access, ask your agent to investigate telemetry, manage Workspace Ingestion Keys, or manage Lisa instances.
@@ -131,9 +147,12 @@ plugins/
     plugin.json                                     # Agent Plugins manifest
     .mcp.json                                       # Streamable HTTP MCP config
     mcp_config.json                                 # Antigravity / Windsurf MCP config
+    hooks/claude-hooks.json                         # Claude Code trajectory hooks
+    hooks/cursor-hooks.json                         # Cursor trajectory hooks
     assets/softprobe-mark.svg                       # Plugin logo
-    skills/blackbox/SKILL.md                        # Blackbox skill & tool routing
+    skills/blackbox/SKILL.md                        # Generated from softprobe-server/mcp-skills
     skills/blackbox/references/mcp-tools.md         # Full 25-tool MCP reference
+    skills/ui-testing/SKILL.md                      # Generated from softprobe-server/mcp-skills
   softprobe-arex/                                   # Coming soon: record, replay, and diff verification
   softprobe-lisa/                                   # Coming soon: policy evaluation and activity monitoring
 tests/                                              # Manifest and skill placement tests
