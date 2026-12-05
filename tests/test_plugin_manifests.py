@@ -211,6 +211,33 @@ class BlackboxPluginManifestTests(unittest.TestCase):
         self.assertTrue((BLACKBOX_DIR / iface["logo"]).is_file())
         self.assertTrue((BLACKBOX_DIR / iface["composerIcon"]).is_file())
 
+    def test_readme_leads_claude_and_vscode_with_mcp_not_duplicate_skills(self) -> None:
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("claude mcp add --transport http blackbox https://explorer.softprobe.ai/mcp", readme)
+        self.assertIn(
+            'code --add-mcp \'{"name":"blackbox","type":"http","url":"https://explorer.softprobe.ai/mcp"}\'',
+            readme,
+        )
+        self.assertIn("Do **not** also install the `softprobe-blackbox` plugin skills", readme)
+        self.assertIn("duplicate skill names", readme)
+        self.assertIn("hooks/claude-hooks.json", readme)
+        self.assertIn("hooks/cursor-hooks.json", readme)
+        self.assertIn("softprobe-server/mcp-skills/", readme)
+        # Claude marketplace install must stay below the MCP-first section.
+        mcp_heading = readme.index("## Prefer MCP for Claude Code and VS Code")
+        claude_plugin_install = readme.index("claude plugin install softprobe-blackbox@softprobe")
+        self.assertLess(mcp_heading, claude_plugin_install)
+
+    def test_hooks_manifests_remain_for_trajectory_and_legacy_clients(self) -> None:
+        self.assertTrue((BLACKBOX_DIR / "hooks" / "claude-hooks.json").is_file())
+        self.assertTrue((BLACKBOX_DIR / "hooks" / "cursor-hooks.json").is_file())
+        for path in (
+            BLACKBOX_DIR / ".cursor-plugin" / "plugin.json",
+            BLACKBOX_DIR / ".codex-plugin" / "plugin.json",
+            ROOT / "gemini-extension.json",
+        ):
+            self.assertTrue(path.is_file(), f"Missing legacy client manifest: {path}")
+
 
 if __name__ == "__main__":
     unittest.main()
