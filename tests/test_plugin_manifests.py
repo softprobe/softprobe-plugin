@@ -61,7 +61,7 @@ class BlackboxPluginManifestTests(unittest.TestCase):
                 "url": "https://softprobe.ai",
             },
         )
-        self.assertEqual(data.get("homepage"), "https://blackbox.softprobe.ai")
+        self.assertEqual(data.get("homepage"), "https://blackbox.softprobe.ai/explorer")
         self.assertEqual(data.get("repository"), "https://github.com/softprobe/softprobe-plugin")
         self.assertEqual(data.get("license"), "MIT")
         self.assertEqual(
