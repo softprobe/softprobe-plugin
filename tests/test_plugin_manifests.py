@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BLACKBOX_DIR = ROOT / "plugins" / "softprobe-blackbox"
-EXPLORER_MCP_URL = "https://explorer.softprobe.ai/mcp"
+EXPLORER_MCP_URL = "https://blackbox.softprobe.ai/mcp"
 
 EXPECTED_MCP_TOOLS = (
     "whoami",
@@ -61,7 +61,7 @@ class BlackboxPluginManifestTests(unittest.TestCase):
                 "url": "https://softprobe.ai",
             },
         )
-        self.assertEqual(data.get("homepage"), "https://explorer.softprobe.ai")
+        self.assertEqual(data.get("homepage"), "https://blackbox.softprobe.ai")
         self.assertEqual(data.get("repository"), "https://github.com/softprobe/softprobe-plugin")
         self.assertEqual(data.get("license"), "MIT")
         self.assertEqual(

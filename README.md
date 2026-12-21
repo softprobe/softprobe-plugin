@@ -6,8 +6,8 @@ Coding agents load Blackbox skills from the MCP server. The server speaks MCP `2
 
 | Where you run Blackbox | MCP URL |
 | --- | --- |
-| Managed Cloud | `https://explorer.softprobe.ai/mcp` |
-| Staging | `https://explorer-staging.softprobe.ai/mcp` |
+| Managed Cloud | `https://blackbox.softprobe.ai/mcp` |
+| Staging | `https://blackbox-staging.softprobe.ai/mcp` |
 | Self-hosted, `AUTH_MODE=local` | `http://127.0.0.1:8090/mcp` |
 
 Register the server as `blackbox` and sign in with your Explorer account. Install steps for each coding agent are in the [coding agent guide](https://docs.softprobe.ai/en/blackbox/coding-agent-skills).

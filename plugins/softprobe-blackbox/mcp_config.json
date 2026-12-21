@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "blackbox": {
-      "url": "https://explorer.softprobe.ai/mcp"
+      "url": "https://blackbox.softprobe.ai/mcp"
     }
   }
 }
