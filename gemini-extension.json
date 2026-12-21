@@ -5,7 +5,7 @@
   "contextFileName": "plugins/softprobe-blackbox/skills/blackbox/SKILL.md",
   "mcpServers": {
     "blackbox": {
-      "httpUrl": "https://explorer.softprobe.ai/mcp"
+      "httpUrl": "https://blackbox.softprobe.ai/mcp"
     }
   }
 }

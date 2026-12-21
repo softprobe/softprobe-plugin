@@ -7,7 +7,7 @@
     "name": "SoftProbe, Inc.",
     "email": "support@softprobe.ai"
   },
-  "homepage": "https://explorer.softprobe.ai",
+  "homepage": "https://blackbox.softprobe.ai",
   "repository": "https://github.com/softprobe/softprobe-plugin",
   "license": "MIT",
   "keywords": [
@@ -26,7 +26,7 @@
   "mcpServers": {
     "blackbox": {
       "type": "http",
-      "url": "https://explorer.softprobe.ai/mcp"
+      "url": "https://blackbox.softprobe.ai/mcp"
     }
   }
 }
